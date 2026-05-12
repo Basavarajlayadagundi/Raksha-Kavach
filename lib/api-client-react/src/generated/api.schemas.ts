@@ -127,6 +127,37 @@ export interface QuizAnswerResult {
   explanation: string;
 }
 
+export interface Worker {
+  id: number;
+  name: string;
+  workerId: string;
+  role: string;
+  department: string;
+  /** @nullable */
+  phone?: string | null;
+  safetyScore: number;
+  streak: number;
+  totalDays: number;
+  safeDays: number;
+  joinedAt: string;
+  /** @nullable */
+  lastActive?: string | null;
+}
+
+export interface WorkerInput {
+  name: string;
+  workerId: string;
+  role: string;
+  department: string;
+  phone?: string;
+}
+
+export interface WorkerHistory {
+  worker: Worker;
+  recentSessions: Session[];
+  recentIncidents: Incident[];
+}
+
 export interface Dashboard {
   safetyScore: number;
   streak: number;

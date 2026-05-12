@@ -30,6 +30,9 @@ import type {
   Session,
   SessionInput,
   Task,
+  Worker,
+  WorkerHistory,
+  WorkerInput,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -983,6 +986,425 @@ export const useSubmitQuizAnswer = <
 > => {
   return useMutation(getSubmitQuizAnswerMutationOptions(options));
 };
+
+/**
+ * @summary List all worker profiles
+ */
+export const getListWorkersUrl = () => {
+  return `/api/workers`;
+};
+
+export const listWorkers = async (options?: RequestInit): Promise<Worker[]> => {
+  return customFetch<Worker[]>(getListWorkersUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListWorkersQueryKey = () => {
+  return [`/api/workers`] as const;
+};
+
+export const getListWorkersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listWorkers>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listWorkers>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListWorkersQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listWorkers>>> = ({
+    signal,
+  }) => listWorkers({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listWorkers>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListWorkersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listWorkers>>
+>;
+export type ListWorkersQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all worker profiles
+ */
+
+export function useListWorkers<
+  TData = Awaited<ReturnType<typeof listWorkers>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listWorkers>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListWorkersQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new worker profile
+ */
+export const getCreateWorkerUrl = () => {
+  return `/api/workers`;
+};
+
+export const createWorker = async (
+  workerInput: WorkerInput,
+  options?: RequestInit,
+): Promise<Worker> => {
+  return customFetch<Worker>(getCreateWorkerUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(workerInput),
+  });
+};
+
+export const getCreateWorkerMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWorker>>,
+    TError,
+    { data: BodyType<WorkerInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createWorker>>,
+  TError,
+  { data: BodyType<WorkerInput> },
+  TContext
+> => {
+  const mutationKey = ["createWorker"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createWorker>>,
+    { data: BodyType<WorkerInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createWorker(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateWorkerMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createWorker>>
+>;
+export type CreateWorkerMutationBody = BodyType<WorkerInput>;
+export type CreateWorkerMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new worker profile
+ */
+export const useCreateWorker = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWorker>>,
+    TError,
+    { data: BodyType<WorkerInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createWorker>>,
+  TError,
+  { data: BodyType<WorkerInput> },
+  TContext
+> => {
+  return useMutation(getCreateWorkerMutationOptions(options));
+};
+
+/**
+ * @summary Get a worker profile by id
+ */
+export const getGetWorkerUrl = (workerId: number) => {
+  return `/api/workers/${workerId}`;
+};
+
+export const getWorker = async (
+  workerId: number,
+  options?: RequestInit,
+): Promise<Worker> => {
+  return customFetch<Worker>(getGetWorkerUrl(workerId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWorkerQueryKey = (workerId: number) => {
+  return [`/api/workers/${workerId}`] as const;
+};
+
+export const getGetWorkerQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWorker>>,
+  TError = ErrorType<void>,
+>(
+  workerId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWorker>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWorkerQueryKey(workerId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorker>>> = ({
+    signal,
+  }) => getWorker(workerId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!workerId,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getWorker>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetWorkerQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWorker>>
+>;
+export type GetWorkerQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a worker profile by id
+ */
+
+export function useGetWorker<
+  TData = Awaited<ReturnType<typeof getWorker>>,
+  TError = ErrorType<void>,
+>(
+  workerId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWorker>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWorkerQueryOptions(workerId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a worker profile
+ */
+export const getUpdateWorkerUrl = (workerId: number) => {
+  return `/api/workers/${workerId}`;
+};
+
+export const updateWorker = async (
+  workerId: number,
+  workerInput: WorkerInput,
+  options?: RequestInit,
+): Promise<Worker> => {
+  return customFetch<Worker>(getUpdateWorkerUrl(workerId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(workerInput),
+  });
+};
+
+export const getUpdateWorkerMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWorker>>,
+    TError,
+    { workerId: number; data: BodyType<WorkerInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateWorker>>,
+  TError,
+  { workerId: number; data: BodyType<WorkerInput> },
+  TContext
+> => {
+  const mutationKey = ["updateWorker"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateWorker>>,
+    { workerId: number; data: BodyType<WorkerInput> }
+  > = (props) => {
+    const { workerId, data } = props ?? {};
+
+    return updateWorker(workerId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateWorkerMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateWorker>>
+>;
+export type UpdateWorkerMutationBody = BodyType<WorkerInput>;
+export type UpdateWorkerMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a worker profile
+ */
+export const useUpdateWorker = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWorker>>,
+    TError,
+    { workerId: number; data: BodyType<WorkerInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateWorker>>,
+  TError,
+  { workerId: number; data: BodyType<WorkerInput> },
+  TContext
+> => {
+  return useMutation(getUpdateWorkerMutationOptions(options));
+};
+
+/**
+ * @summary Get a worker's session and incident history
+ */
+export const getGetWorkerHistoryUrl = (workerId: number) => {
+  return `/api/workers/${workerId}/history`;
+};
+
+export const getWorkerHistory = async (
+  workerId: number,
+  options?: RequestInit,
+): Promise<WorkerHistory> => {
+  return customFetch<WorkerHistory>(getGetWorkerHistoryUrl(workerId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWorkerHistoryQueryKey = (workerId: number) => {
+  return [`/api/workers/${workerId}/history`] as const;
+};
+
+export const getGetWorkerHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWorkerHistory>>,
+  TError = ErrorType<unknown>,
+>(
+  workerId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWorkerHistory>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetWorkerHistoryQueryKey(workerId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getWorkerHistory>>
+  > = ({ signal }) => getWorkerHistory(workerId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!workerId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWorkerHistory>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWorkerHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWorkerHistory>>
+>;
+export type GetWorkerHistoryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a worker's session and incident history
+ */
+
+export function useGetWorkerHistory<
+  TData = Awaited<ReturnType<typeof getWorkerHistory>>,
+  TError = ErrorType<unknown>,
+>(
+  workerId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWorkerHistory>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWorkerHistoryQueryOptions(workerId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Get dashboard summary stats

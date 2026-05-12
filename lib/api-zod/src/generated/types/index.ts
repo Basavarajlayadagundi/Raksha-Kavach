@@ -24,3 +24,6 @@ export * from "./sessionInput";
 export * from "./sessionStatus";
 export * from "./task";
 export * from "./taskRiskLevel";
+export * from "./worker";
+export * from "./workerHistory";
+export * from "./workerInput";

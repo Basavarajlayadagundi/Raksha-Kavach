@@ -3,3 +3,4 @@ export * from "./sessions";
 export * from "./incidents";
 export * from "./safety_score";
 export * from "./quiz";
+export * from "./workers";

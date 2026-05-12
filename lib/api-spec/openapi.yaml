@@ -21,6 +21,8 @@ tags:
     description: Daily safety quiz operations
   - name: dashboard
     description: Dashboard summary
+  - name: workers
+    description: Worker profile operations
 paths:
   /healthz:
     get:
@@ -219,6 +221,101 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizAnswerResult"
 
+  /workers:
+    get:
+      operationId: listWorkers
+      tags: [workers]
+      summary: List all worker profiles
+      responses:
+        "200":
+          description: List of workers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Worker"
+    post:
+      operationId: createWorker
+      tags: [workers]
+      summary: Create a new worker profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkerInput"
+      responses:
+        "201":
+          description: Created worker
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worker"
+
+  /workers/{workerId}:
+    get:
+      operationId: getWorker
+      tags: [workers]
+      summary: Get a worker profile by id
+      parameters:
+        - name: workerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Worker profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worker"
+        "404":
+          description: Not found
+    put:
+      operationId: updateWorker
+      tags: [workers]
+      summary: Update a worker profile
+      parameters:
+        - name: workerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkerInput"
+      responses:
+        "200":
+          description: Updated worker
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worker"
+
+  /workers/{workerId}/history:
+    get:
+      operationId: getWorkerHistory
+      tags: [workers]
+      summary: Get a worker's session and incident history
+      parameters:
+        - name: workerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Worker history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkerHistory"
+
   /dashboard:
     get:
       operationId: getDashboard
@@ -405,6 +502,65 @@ components:
           type: integer
         explanation:
           type: string
+
+    Worker:
+      type: object
+      required: [id, name, workerId, role, department, safetyScore, streak, totalDays, safeDays, joinedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        workerId:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        phone:
+          type: ["string", "null"]
+        safetyScore:
+          type: integer
+        streak:
+          type: integer
+        totalDays:
+          type: integer
+        safeDays:
+          type: integer
+        joinedAt:
+          type: string
+        lastActive:
+          type: ["string", "null"]
+
+    WorkerInput:
+      type: object
+      required: [name, workerId, role, department]
+      properties:
+        name:
+          type: string
+        workerId:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        phone:
+          type: string
+
+    WorkerHistory:
+      type: object
+      required: [worker, recentSessions, recentIncidents]
+      properties:
+        worker:
+          $ref: "#/components/schemas/Worker"
+        recentSessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+        recentIncidents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Incident"
 
     Dashboard:
       type: object

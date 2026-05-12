@@ -6,6 +6,7 @@ import incidentsRouter from "./incidents";
 import scoreRouter from "./score";
 import quizRouter from "./quiz";
 import dashboardRouter from "./dashboard";
+import workersRouter from "./workers";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(incidentsRouter);
 router.use(scoreRouter);
 router.use(quizRouter);
 router.use(dashboardRouter);
+router.use(workersRouter);
 
 export default router;

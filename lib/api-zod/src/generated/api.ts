@@ -164,6 +164,134 @@ export const SubmitQuizAnswerResponse = zod.object({
 });
 
 /**
+ * @summary List all worker profiles
+ */
+export const ListWorkersResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  workerId: zod.string(),
+  role: zod.string(),
+  department: zod.string(),
+  phone: zod.string().nullish(),
+  safetyScore: zod.number(),
+  streak: zod.number(),
+  totalDays: zod.number(),
+  safeDays: zod.number(),
+  joinedAt: zod.string(),
+  lastActive: zod.string().nullish(),
+});
+export const ListWorkersResponse = zod.array(ListWorkersResponseItem);
+
+/**
+ * @summary Create a new worker profile
+ */
+export const CreateWorkerBody = zod.object({
+  name: zod.string(),
+  workerId: zod.string(),
+  role: zod.string(),
+  department: zod.string(),
+  phone: zod.string().optional(),
+});
+
+/**
+ * @summary Get a worker profile by id
+ */
+export const GetWorkerParams = zod.object({
+  workerId: zod.coerce.number(),
+});
+
+export const GetWorkerResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  workerId: zod.string(),
+  role: zod.string(),
+  department: zod.string(),
+  phone: zod.string().nullish(),
+  safetyScore: zod.number(),
+  streak: zod.number(),
+  totalDays: zod.number(),
+  safeDays: zod.number(),
+  joinedAt: zod.string(),
+  lastActive: zod.string().nullish(),
+});
+
+/**
+ * @summary Update a worker profile
+ */
+export const UpdateWorkerParams = zod.object({
+  workerId: zod.coerce.number(),
+});
+
+export const UpdateWorkerBody = zod.object({
+  name: zod.string(),
+  workerId: zod.string(),
+  role: zod.string(),
+  department: zod.string(),
+  phone: zod.string().optional(),
+});
+
+export const UpdateWorkerResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  workerId: zod.string(),
+  role: zod.string(),
+  department: zod.string(),
+  phone: zod.string().nullish(),
+  safetyScore: zod.number(),
+  streak: zod.number(),
+  totalDays: zod.number(),
+  safeDays: zod.number(),
+  joinedAt: zod.string(),
+  lastActive: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a worker's session and incident history
+ */
+export const GetWorkerHistoryParams = zod.object({
+  workerId: zod.coerce.number(),
+});
+
+export const GetWorkerHistoryResponse = zod.object({
+  worker: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    workerId: zod.string(),
+    role: zod.string(),
+    department: zod.string(),
+    phone: zod.string().nullish(),
+    safetyScore: zod.number(),
+    streak: zod.number(),
+    totalDays: zod.number(),
+    safeDays: zod.number(),
+    joinedAt: zod.string(),
+    lastActive: zod.string().nullish(),
+  }),
+  recentSessions: zod.array(
+    zod.object({
+      id: zod.number(),
+      taskId: zod.number(),
+      taskName: zod.string(),
+      date: zod.string(),
+      status: zod.enum(["ACTIVE", "COMPLETED", "INCOMPLETE"]),
+      checkedGear: zod.array(zod.string()),
+      riskScore: zod.number(),
+      completedAt: zod.string().nullish(),
+    }),
+  ),
+  recentIncidents: zod.array(
+    zod.object({
+      id: zod.number(),
+      description: zod.string(),
+      severity: zod.enum(["LOW", "MEDIUM", "HIGH"]),
+      location: zod.string(),
+      taskName: zod.string(),
+      reportedAt: zod.string(),
+    }),
+  ),
+});
+
+/**
  * @summary Get dashboard summary stats
  */
 export const GetDashboardResponse = zod.object({
