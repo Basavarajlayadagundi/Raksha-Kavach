@@ -1,15 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Raksha-Kavach Worker Safety API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tasks
+    description: Work task operations
+  - name: sessions
+    description: Daily safety session operations
+  - name: incidents
+    description: Near miss incident log operations
+  - name: score
+    description: Safety score operations
+  - name: quiz
+    description: Daily safety quiz operations
+  - name: dashboard
+    description: Dashboard summary
 paths:
   /healthz:
     get:
@@ -24,6 +35,203 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all work tasks
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List recent sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Start a new daily session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/today:
+    get:
+      operationId: getTodaySession
+      tags: [sessions]
+      summary: Get today's active session
+      responses:
+        "200":
+          description: Today's session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: No session today
+
+  /sessions/{sessionId}/gear-checks:
+    post:
+      operationId: updateGearCheck
+      tags: [sessions]
+      summary: Mark or unmark a gear item as checked
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GearCheckInput"
+      responses:
+        "200":
+          description: Updated gear check
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GearCheck"
+
+  /sessions/{sessionId}/complete:
+    post:
+      operationId: completeSession
+      tags: [sessions]
+      summary: Complete the daily session safely
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List all near miss incidents
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: reportIncident
+      tags: [incidents]
+      summary: Report a near miss incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Incident reported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /safety-score:
+    get:
+      operationId: getSafetyScore
+      tags: [score]
+      summary: Get current safety score and streak
+      responses:
+        "200":
+          description: Safety score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafetyScore"
+
+  /quiz/today:
+    get:
+      operationId: getTodayQuiz
+      tags: [quiz]
+      summary: Get today's quiz questions
+      responses:
+        "200":
+          description: Today's quiz
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+
+  /quiz/answer:
+    post:
+      operationId: submitQuizAnswer
+      tags: [quiz]
+      summary: Submit a quiz answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizAnswerInput"
+      responses:
+        "200":
+          description: Answer result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizAnswerResult"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +242,185 @@ components:
       required:
         - status
 
+    Task:
+      type: object
+      required: [id, name, description, riskLevel, requiredGear]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        riskLevel:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        requiredGear:
+          type: array
+          items:
+            type: string
+
+    Session:
+      type: object
+      required: [id, taskId, taskName, date, status, checkedGear, riskScore]
+      properties:
+        id:
+          type: integer
+        taskId:
+          type: integer
+        taskName:
+          type: string
+        date:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, COMPLETED, INCOMPLETE]
+        checkedGear:
+          type: array
+          items:
+            type: string
+        riskScore:
+          type: integer
+        completedAt:
+          type: ["string", "null"]
+
+    SessionInput:
+      type: object
+      required: [taskId]
+      properties:
+        taskId:
+          type: integer
+
+    GearCheck:
+      type: object
+      required: [sessionId, gearItem, checked]
+      properties:
+        sessionId:
+          type: integer
+        gearItem:
+          type: string
+        checked:
+          type: boolean
+
+    GearCheckInput:
+      type: object
+      required: [gearItem, checked]
+      properties:
+        gearItem:
+          type: string
+        checked:
+          type: boolean
+
+    Incident:
+      type: object
+      required: [id, description, severity, location, taskName, reportedAt]
+      properties:
+        id:
+          type: integer
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+        location:
+          type: string
+        taskName:
+          type: string
+        reportedAt:
+          type: string
+
+    IncidentInput:
+      type: object
+      required: [description, severity, location, taskName]
+      properties:
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+        location:
+          type: string
+        taskName:
+          type: string
+
+    SafetyScore:
+      type: object
+      required: [score, streak, totalDays, safeDays, lastUpdated]
+      properties:
+        score:
+          type: integer
+        streak:
+          type: integer
+        totalDays:
+          type: integer
+        safeDays:
+          type: integer
+        lastUpdated:
+          type: string
+
+    Quiz:
+      type: object
+      required: [id, date, questions]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+
+    QuizQuestion:
+      type: object
+      required: [id, question, options, correctIndex]
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctIndex:
+          type: integer
+
+    QuizAnswerInput:
+      type: object
+      required: [questionId, selectedIndex]
+      properties:
+        questionId:
+          type: integer
+        selectedIndex:
+          type: integer
+
+    QuizAnswerResult:
+      type: object
+      required: [correct, correctIndex, explanation]
+      properties:
+        correct:
+          type: boolean
+        correctIndex:
+          type: integer
+        explanation:
+          type: string
+
+    Dashboard:
+      type: object
+      required: [safetyScore, streak, todayTask, totalIncidents, weeklyIncidents, gearComplianceRate, todaySessionStatus]
+      properties:
+        safetyScore:
+          type: integer
+        streak:
+          type: integer
+        todayTask:
+          type: ["string", "null"]
+        totalIncidents:
+          type: integer
+        weeklyIncidents:
+          type: integer
+        gearComplianceRate:
+          type: integer
+        todaySessionStatus:
+          type: ["string", "null"]
