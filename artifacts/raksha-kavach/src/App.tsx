@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import { WorkerProvider, useWorker } from "@/context/worker-context";
 import { SafetyBriefingModal } from "@/components/safety-briefing-modal";
+import { OfflineSyncManager } from "@/components/offline-sync-manager";
 import { useListWorkers, getListWorkersQueryKey } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/dashboard";
@@ -40,6 +41,7 @@ function AppWithBriefing() {
 
   return (
     <>
+      <OfflineSyncManager />
       <SafetyBriefingModal workerName={activeWorker?.name} />
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <Layout>

@@ -2,7 +2,9 @@ import { Link } from "wouter";
 import { useListTasks, useGetTodaySession, useUpdateGearCheck, useCompleteSession, getGetDashboardQueryKey, getGetTodaySessionQueryKey, getGetSafetyScoreQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { CheckCircle2, Circle, AlertTriangle, Shield, ChevronRight } from "lucide-react";
+import { CheckCircle2, Circle, AlertTriangle, Shield, ChevronRight, WifiOff } from "lucide-react";
+import { useNetworkStatus } from "@/hooks/use-network-status";
+import { enqueue } from "@/lib/offline-queue";
 
 function RiskMeter({ score }: { score: number }) {
   const color =
@@ -39,6 +41,7 @@ function RiskMeter({ score }: { score: number }) {
 export default function Checklist() {
   const { toast } = useToast();
   const qc = useQueryClient();
+  const isOnline = useNetworkStatus();
 
   const { data: session, isLoading: sessionLoading } = useGetTodaySession({ query: { queryKey: getGetTodaySessionQueryKey() } });
   const { data: tasks } = useListTasks();
@@ -69,6 +72,11 @@ export default function Checklist() {
 
   function handleComplete() {
     if (!session) return;
+    if (!isOnline) {
+      enqueue({ type: "COMPLETE_CHECKLIST", payload: { sessionId: session.id, gearItems: checkedGear } });
+      toast({ title: "Saved offline", description: "Checklist queued — will sync when you reconnect." });
+      return;
+    }
     completeSession.mutate(
       { sessionId: session.id },
       {
@@ -79,7 +87,8 @@ export default function Checklist() {
           toast({ title: "Day started safely!", description: "Your safety score has been updated." });
         },
         onError: () => {
-          toast({ title: "Error", description: "Failed to complete session", variant: "destructive" });
+          enqueue({ type: "COMPLETE_CHECKLIST", payload: { sessionId: session.id, gearItems: checkedGear } });
+          toast({ title: "Saved offline", description: "Could not reach server — queued for sync." });
         },
       }
     );
@@ -188,9 +197,16 @@ export default function Checklist() {
           disabled={completeSession.isPending}
           className="w-full bg-primary text-black py-5 font-display font-bold text-2xl uppercase flex items-center justify-center gap-2 hover:bg-accent transition-colors disabled:opacity-50"
         >
-          <Shield className="w-7 h-7" />
-          {completeSession.isPending ? "Completing..." : "Start Work Safely"}
+          {!isOnline ? <WifiOff className="w-7 h-7" /> : <Shield className="w-7 h-7" />}
+          {completeSession.isPending ? "Completing..." : !isOnline ? "Save Offline" : "Start Work Safely"}
         </button>
+      )}
+
+      {!isOnline && (
+        <div className="bg-card border-2 border-yellow-500/60 p-3 flex items-center gap-2">
+          <WifiOff className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+          <p className="text-xs font-mono text-yellow-400">You are offline — actions will sync automatically when reconnected.</p>
+        </div>
       )}
 
       {!allChecked && (

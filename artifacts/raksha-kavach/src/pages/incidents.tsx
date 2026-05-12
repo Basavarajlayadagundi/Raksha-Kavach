@@ -5,7 +5,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertTriangle, Plus, X, ChevronDown } from "lucide-react";
+import { AlertTriangle, Plus, X, ChevronDown, WifiOff } from "lucide-react";
+import { useNetworkStatus } from "@/hooks/use-network-status";
+import { enqueue } from "@/lib/offline-queue";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,6 +37,7 @@ function formatDate(dateStr: string): string {
 export default function Incidents() {
   const { toast } = useToast();
   const qc = useQueryClient();
+  const isOnline = useNetworkStatus();
   const [showForm, setShowForm] = useState(false);
 
   const { data: incidents, isLoading } = useListIncidents({ query: { queryKey: getListIncidentsQueryKey() } });
@@ -46,6 +49,13 @@ export default function Incidents() {
   });
 
   function onSubmit(values: IncidentForm) {
+    if (!isOnline) {
+      enqueue({ type: "REPORT_INCIDENT", payload: { description: values.description, location: values.location, severity: values.severity, reportedBy: values.taskName } });
+      toast({ title: "Saved offline", description: "Incident queued — will sync automatically when you reconnect." });
+      form.reset();
+      setShowForm(false);
+      return;
+    }
     reportIncident.mutate(
       { data: values },
       {
@@ -56,7 +66,10 @@ export default function Incidents() {
           setShowForm(false);
         },
         onError: () => {
-          toast({ title: "Error", description: "Failed to report incident", variant: "destructive" });
+          enqueue({ type: "REPORT_INCIDENT", payload: { description: values.description, location: values.location, severity: values.severity, reportedBy: values.taskName } });
+          toast({ title: "Saved offline", description: "Could not reach server — queued for sync." });
+          form.reset();
+          setShowForm(false);
         },
       }
     );
@@ -74,8 +87,8 @@ export default function Incidents() {
           onClick={() => setShowForm(!showForm)}
           className="bg-destructive text-destructive-foreground px-4 py-2 font-display font-bold text-sm uppercase flex items-center gap-2 hover:opacity-80 transition-opacity"
         >
-          {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          {showForm ? "Cancel" : "Report Near Miss"}
+          {showForm ? <X className="w-4 h-4" /> : !isOnline ? <WifiOff className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          {showForm ? "Cancel" : !isOnline ? "Report (Offline)" : "Report Near Miss"}
         </button>
       </div>
 
