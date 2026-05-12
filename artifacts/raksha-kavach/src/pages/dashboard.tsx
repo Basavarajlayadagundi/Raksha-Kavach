@@ -1,7 +1,8 @@
 import { Link } from "wouter";
-import { Shield, Flame, AlertTriangle, CheckCircle2, TrendingUp, ChevronRight, Activity } from "lucide-react";
+import { Shield, Flame, AlertTriangle, CheckCircle2, TrendingUp, ChevronRight, Activity, Bell } from "lucide-react";
 import { useGetDashboard, getGetDashboardQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { resetBriefingForDemo } from "@/components/safety-briefing-modal";
 
 function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
   return (
@@ -58,9 +59,19 @@ export default function Dashboard() {
             {new Date().toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
           </p>
         </div>
-        <button onClick={refresh} data-testid="button-refresh" className="p-2 border-2 border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors">
-          <Activity className="w-5 h-5" />
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => { resetBriefingForDemo(); window.location.reload(); }}
+            data-testid="button-preview-briefing"
+            title="Preview Safety Briefing"
+            className="p-2 border-2 border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+          >
+            <Bell className="w-5 h-5" />
+          </button>
+          <button onClick={refresh} data-testid="button-refresh" className="p-2 border-2 border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors">
+            <Activity className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* Safety Score — Hero */}
