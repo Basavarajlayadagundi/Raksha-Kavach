@@ -15,9 +15,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import {
   User, Plus, X, Flame, Shield, AlertTriangle,
-  CheckCircle2, ChevronRight, HardHat, Trophy
+  CheckCircle2, ChevronRight, HardHat, Trophy, QrCode
 } from "lucide-react";
 import { useWorker } from "@/context/worker-context";
+import { WorkerQrCard } from "@/components/worker-qr-card";
+
+const DOMAIN = "d617ebe1-6b38-429d-b4c6-7ef3e5ab4389-00-k70j68jmlkni.pike.replit.dev";
 
 const workerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -49,6 +52,7 @@ export default function Profile() {
   const qc = useQueryClient();
   const { activeWorkerId, setActiveWorkerId } = useWorker();
   const [showForm, setShowForm] = useState(false);
+  const [showQrCard, setShowQrCard] = useState<number | null>(null);
 
   const { data: workers, isLoading: workersLoading } = useListWorkers({
     query: { queryKey: getListWorkersQueryKey() },
@@ -209,6 +213,18 @@ export default function Profile() {
               <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Safe Rate</div>
             </div>
           </div>
+
+          {/* Print Card Button */}
+          <div className="border-t-2 border-border pt-4">
+            <button
+              data-testid="button-print-id-card"
+              onClick={() => setShowQrCard(activeWorker.id)}
+              className="w-full border-2 border-primary text-primary py-3 font-display font-bold text-lg uppercase flex items-center justify-center gap-2 hover:bg-primary hover:text-black transition-colors"
+            >
+              <QrCode className="w-5 h-5" />
+              Generate & Print ID Card
+            </button>
+          </div>
         </div>
       )}
 
@@ -230,36 +246,48 @@ export default function Profile() {
             {workers?.map(worker => {
               const isActive = worker.id === activeWorkerId;
               return (
-                <button
+                <div
                   key={worker.id}
-                  data-testid={`button-worker-${worker.id}`}
-                  onClick={() => setActiveWorkerId(worker.id)}
-                  className={`w-full text-left border-2 p-4 flex items-center gap-4 transition-all hover:border-primary/60 ${
-                    isActive ? "bg-primary/10 border-primary" : "bg-card border-border"
-                  }`}
+                  className={`border-2 flex items-center transition-all ${isActive ? "bg-primary/10 border-primary" : "bg-card border-border hover:border-primary/60"}`}
                 >
-                  <div className={`w-10 h-10 flex items-center justify-center flex-shrink-0 font-display font-bold text-lg ${isActive ? "bg-primary text-black" : "bg-secondary text-muted-foreground"}`}>
-                    {worker.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className={`font-display font-bold text-xl uppercase ${isActive ? "text-primary" : "text-foreground"}`}>{worker.name}</div>
-                    <div className="text-xs font-mono text-muted-foreground">{worker.role} · {worker.workerId}</div>
-                  </div>
-                  <div className="flex items-center gap-3 flex-shrink-0">
-                    <div className="text-right">
-                      <div className="flex items-center gap-1 justify-end">
-                        <Trophy className="w-3 h-3 text-primary" />
-                        <span className="font-display font-bold text-lg text-primary">{worker.safetyScore}</span>
-                      </div>
-                      <div className="flex items-center gap-1 justify-end">
-                        <Flame className="w-3 h-3 text-accent" />
-                        <span className="text-xs font-mono text-accent">{worker.streak}d</span>
-                      </div>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    data-testid={`button-worker-${worker.id}`}
+                    onClick={() => setActiveWorkerId(worker.id)}
+                    onKeyDown={e => e.key === "Enter" && setActiveWorkerId(worker.id)}
+                    className="flex-1 p-4 flex items-center gap-4 cursor-pointer text-left"
+                  >
+                    <div className={`w-10 h-10 flex items-center justify-center flex-shrink-0 font-display font-bold text-lg ${isActive ? "bg-primary text-black" : "bg-secondary text-muted-foreground"}`}>
+                      {worker.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
                     </div>
-                    {isActive && <Shield className="w-5 h-5 text-primary" />}
-                    {!isActive && <ChevronRight className="w-5 h-5 text-muted-foreground" />}
+                    <div className="flex-1 min-w-0">
+                      <div className={`font-display font-bold text-xl uppercase ${isActive ? "text-primary" : "text-foreground"}`}>{worker.name}</div>
+                      <div className="text-xs font-mono text-muted-foreground">{worker.role} · {worker.workerId}</div>
+                    </div>
+                    <div className="flex items-center gap-3 flex-shrink-0">
+                      <div className="text-right">
+                        <div className="flex items-center gap-1 justify-end">
+                          <Trophy className="w-3 h-3 text-primary" />
+                          <span className="font-display font-bold text-lg text-primary">{worker.safetyScore}</span>
+                        </div>
+                        <div className="flex items-center gap-1 justify-end">
+                          <Flame className="w-3 h-3 text-accent" />
+                          <span className="text-xs font-mono text-accent">{worker.streak}d</span>
+                        </div>
+                      </div>
+                      {isActive ? <Shield className="w-5 h-5 text-primary" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}
+                    </div>
                   </div>
-                </button>
+                  <button
+                    data-testid={`button-qr-worker-${worker.id}`}
+                    onClick={() => setShowQrCard(worker.id)}
+                    title="Print ID Card"
+                    className="self-stretch px-3 border-l border-border text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                  >
+                    <QrCode className="w-4 h-4" />
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -311,6 +339,19 @@ export default function Profile() {
           })}
         </div>
       )}
+
+      {/* QR Card Modal */}
+      {showQrCard && (() => {
+        const worker = workers?.find(w => w.id === showQrCard);
+        if (!worker) return null;
+        return (
+          <WorkerQrCard
+            worker={worker}
+            domain={DOMAIN}
+            onClose={() => setShowQrCard(null)}
+          />
+        );
+      })()}
     </div>
   );
 }
