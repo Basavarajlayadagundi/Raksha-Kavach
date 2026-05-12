@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, CheckSquare, AlertTriangle, Lightbulb, User } from "lucide-react";
+import { Shield, CheckSquare, AlertTriangle, Lightbulb, User, Users } from "lucide-react";
 import { useWorker } from "@/context/worker-context";
 import { useListWorkers, getListWorkersQueryKey } from "@workspace/api-client-react";
 
@@ -15,6 +15,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/tasks", label: "TASKS", icon: CheckSquare },
     { href: "/incidents", label: "REPORT", icon: AlertTriangle },
     { href: "/quiz", label: "QUIZ", icon: Lightbulb },
+    { href: "/supervisor", label: "SITE", icon: Users },
     { href: "/profile", label: "PROFILE", icon: User },
   ];
 

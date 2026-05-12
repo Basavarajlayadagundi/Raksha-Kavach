@@ -11,6 +11,7 @@ import Checklist from "@/pages/checklist";
 import Incidents from "@/pages/incidents";
 import Quiz from "@/pages/quiz";
 import Profile from "@/pages/profile";
+import Supervisor from "@/pages/supervisor";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/incidents" component={Incidents} />
       <Route path="/quiz" component={Quiz} />
       <Route path="/profile" component={Profile} />
+      <Route path="/supervisor" component={Supervisor} />
       <Route component={NotFound} />
     </Switch>
   );
