@@ -5,6 +5,7 @@ import {
   ListIncidentsResponse,
   ReportIncidentBody,
 } from "@workspace/api-zod";
+import { sendHighIncidentAlert } from "./push";
 
 const router: IRouter = Router();
 
@@ -30,6 +31,15 @@ router.post("/incidents", async (req, res): Promise<void> => {
     .insert(incidentsTable)
     .values(parsed.data)
     .returning();
+
+  if (incident.severity === "HIGH") {
+    sendHighIncidentAlert({
+      title: "⚠️ HIGH Severity Incident — Raksha-Kavach",
+      body: `${incident.location}: ${incident.description.slice(0, 100)}`,
+      location: incident.location,
+      tag: `rk-incident-${incident.id}`,
+    }).catch(() => {});
+  }
 
   res.status(201).json({
     ...incident,

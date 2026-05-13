@@ -33,3 +33,10 @@ externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+VAPID_PUBLIC_KEY = "BADz757iZRVPZ5pqIxqaMz7FfsuG0QILvgbgghUeFv10GSEzVeSL_-9XiuRWAtPQrxF-SVySdYAVBUtnB1a76ME"
+VAPID_PRIVATE_KEY = "UHznwCvfbi1JtpHVGfmKN9GD5oSNxWayVdL7zxgzyqk"
+VAPID_EMAIL = "mailto:admin@raksha-kavach.site"

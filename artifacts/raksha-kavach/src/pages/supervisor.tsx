@@ -1,6 +1,7 @@
 import { useListWorkers, useListIncidents, getListWorkersQueryKey, getListIncidentsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Flame, Shield, Trophy, Users, Activity, TrendingDown, TrendingUp, RefreshCw } from "lucide-react";
+import { AlertTriangle, Flame, Shield, Trophy, Users, Activity, TrendingDown, TrendingUp, RefreshCw, Bell, BellOff, BellRing } from "lucide-react";
+import { usePushNotifications } from "@/hooks/use-push-notifications";
 
 const RISK_THRESHOLDS = { critical: 50, high: 65, medium: 80 };
 
@@ -34,6 +35,7 @@ export default function Supervisor() {
   const qc = useQueryClient();
   const { data: workers, isLoading: workersLoading } = useListWorkers({ query: { queryKey: getListWorkersQueryKey() } });
   const { data: incidents, isLoading: incidentsLoading } = useListIncidents({ query: { queryKey: getListIncidentsQueryKey() } });
+  const { state: pushState, isSubscribed, subscribe, unsubscribe } = usePushNotifications("Supervisor");
 
   function refresh() {
     qc.invalidateQueries({ queryKey: getListWorkersQueryKey() });
@@ -70,14 +72,60 @@ export default function Supervisor() {
           <h2 className="text-3xl font-display font-bold text-primary uppercase tracking-wider">Supervisor View</h2>
           <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest">Site safety status — all workers</p>
         </div>
-        <button
-          data-testid="button-refresh-supervisor"
-          onClick={refresh}
-          className="p-2 border-2 border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
-        >
-          <RefreshCw className="w-5 h-5" />
-        </button>
+        <div className="flex gap-2">
+          <button
+            data-testid="button-refresh-supervisor"
+            onClick={refresh}
+            className="p-2 border-2 border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+          >
+            <RefreshCw className="w-5 h-5" />
+          </button>
+        </div>
       </div>
+
+      {/* Push Notification Panel */}
+      {pushState !== "unsupported" && (
+        <div
+          data-testid="push-notification-panel"
+          className={`border-2 p-4 flex items-center gap-4 ${
+            isSubscribed
+              ? "bg-green-900/20 border-green-600/50"
+              : pushState === "denied"
+              ? "bg-red-900/20 border-red-600/50"
+              : "bg-card border-border"
+          }`}
+        >
+          <div className={`flex-shrink-0 ${isSubscribed ? "text-green-400" : pushState === "denied" ? "text-red-400" : "text-muted-foreground"}`}>
+            {isSubscribed ? <BellRing className="w-6 h-6" /> : pushState === "denied" ? <BellOff className="w-6 h-6" /> : <Bell className="w-6 h-6" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-display font-bold text-base uppercase text-foreground">
+              {isSubscribed ? "High-Severity Alerts Active" : pushState === "denied" ? "Notifications Blocked" : "Enable Incident Alerts"}
+            </div>
+            <div className="text-xs font-mono text-muted-foreground">
+              {isSubscribed
+                ? "You will be notified instantly when a HIGH severity incident is reported on site."
+                : pushState === "denied"
+                ? "Notification permission denied. Enable in browser settings to receive alerts."
+                : "Get instant push notifications on this device for every HIGH severity incident."}
+            </div>
+          </div>
+          {pushState !== "denied" && (
+            <button
+              data-testid={isSubscribed ? "button-unsubscribe-push" : "button-subscribe-push"}
+              onClick={isSubscribed ? unsubscribe : subscribe}
+              disabled={pushState === "loading"}
+              className={`flex-shrink-0 px-4 py-2 font-display font-bold text-sm uppercase transition-colors disabled:opacity-50 ${
+                isSubscribed
+                  ? "border-2 border-green-600 text-green-400 hover:bg-red-900/20 hover:border-red-600 hover:text-red-400"
+                  : "bg-primary text-black hover:bg-accent"
+              }`}
+            >
+              {pushState === "loading" ? "…" : isSubscribed ? "Turn Off" : "Enable Alerts"}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Alert Banner — if any at-risk workers */}
       {atRiskCount > 0 && (
